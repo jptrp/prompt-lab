@@ -20,3 +20,4 @@ Visit http://localhost:3000 and open **Practice**.
 ## Notes
 - Sessions are stored locally in your browser (`localStorage`).
 - Change the default model via `.env.local` (`OPENAI_MODEL`) or in the Practice page model input.
+- You can set a custom assistant persona (system message) in the Practice page. Use built-in presets to quickly try common prompt patterns.
