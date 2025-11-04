@@ -7,6 +7,7 @@ type Session = {
   response: string;
   createdAt: string;
   model: string;
+  systemMessage?: string;
 };
 
 export default function HistoryPage() {
@@ -32,7 +33,16 @@ export default function HistoryPage() {
           <li key={s.id} className="border rounded p-4 bg-white">
             <div className="text-sm text-slate-600 mb-2">
               {new Date(s.createdAt).toLocaleString()} • {s.model}
+              {s.systemMessage && (
+                <span className="ml-2">• <em className="text-xs">persona</em></span>
+              )}
             </div>
+            {s.systemMessage && (
+              <details className="mb-2">
+                <summary className="cursor-pointer font-semibold">System message (persona)</summary>
+                <pre className="whitespace-pre-wrap bg-slate-50 border rounded p-3 mt-2">{s.systemMessage}</pre>
+              </details>
+            )}
             <details className="mb-2">
               <summary className="cursor-pointer font-semibold">Prompt</summary>
               <pre className="whitespace-pre-wrap bg-slate-50 border rounded p-3 mt-2">{s.prompt}</pre>

@@ -6,13 +6,14 @@ export const runtime = "nodejs";
 
 const bodySchema = z.object({
   prompt: z.string().min(1),
-  model: z.string().optional()
+  model: z.string().optional(),
+  systemMessage: z.string().optional()
 });
 
 export async function POST(req: NextRequest) {
   try {
     const json = await req.json();
-    const { prompt, model } = bodySchema.parse(json);
+  const { prompt, model, systemMessage } = bodySchema.parse(json);
 
     const apiKey = process.env.OPENAI_API_KEY;
     if (!apiKey) {
@@ -22,10 +23,12 @@ export async function POST(req: NextRequest) {
     const client = new OpenAI({ apiKey });
     const modelName = model || process.env.OPENAI_MODEL || "gpt-4o";
 
+    const systemContent = systemMessage ?? "You are a helpful, articulate prompt practice assistant. Be concise and insightful.";
+
     const completion = await client.chat.completions.create({
       model: modelName,
       messages: [
-        { role: "system", content: "You are a helpful, articulate prompt practice assistant. Be concise and insightful." },
+        { role: "system", content: systemContent },
         { role: "user", content: prompt }
       ],
       temperature: 0.7
@@ -33,8 +36,10 @@ export async function POST(req: NextRequest) {
 
     const text = completion.choices?.[0]?.message?.content ?? "";
     return NextResponse.json({ text }, { status: 200 });
-  } catch (err: any) {
+  } catch (err: unknown) {
     console.error(err);
-    return NextResponse.json({ error: err.message || "Unknown error" }, { status: 400 });
+    let message = "Unknown error";
+    if (err instanceof Error) message = err.message;
+    return NextResponse.json({ error: message }, { status: 400 });
   }
 }
